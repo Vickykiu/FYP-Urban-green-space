@@ -86,8 +86,8 @@ def published_detail(request, report_id):
 
 
 @require_GET
-@staff_permission('greenspaces.view_planningreport')
 @report_response
+@staff_permission('greenspaces.view_planningreport')
 def options(request):
     district = study_area()
     if district is None:
@@ -99,16 +99,16 @@ def options(request):
 
 
 @require_GET
-@staff_permission('greenspaces.view_planningreport')
 @report_response
+@staff_permission('greenspaces.view_planningreport')
 def drafts(request):
     # Each administrator's draft configuration remains private to that account.
     return report_list(request, PlanningReport.objects.filter(administrator=request.user, status='draft'))
 
 
 @require_GET
-@staff_permission('greenspaces.view_planningreport')
 @report_response
+@staff_permission('greenspaces.view_planningreport')
 def draft_detail(request, report_id):
     record = PlanningReport.objects.select_related('area').filter(pk=report_id, administrator=request.user, status='draft').first()
     if record is None:
@@ -140,16 +140,16 @@ def save_report(request, publish):
 
 
 @require_POST
+@report_response
 @staff_permission('greenspaces.view_planningreport')
 @staff_permission('greenspaces.add_planningreport')
-@report_response
 def generate(request):
     return save_report(request, publish=True)
 
 
 @require_POST
+@report_response
 @staff_permission('greenspaces.view_planningreport')
 @staff_permission('greenspaces.add_planningreport')
-@report_response
 def save_draft(request):
     return save_report(request, publish=False)

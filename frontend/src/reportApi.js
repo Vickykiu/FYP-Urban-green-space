@@ -15,6 +15,7 @@ export const GENERATED = { title: 'Report generated', subtitle: 'The planning re
 export async function reportJSON(url, { signal, fetcher = fetch, ...options } = {}) {
   const response = await fetcher(url, { ...options, signal, cache: 'no-store', headers: { Accept: 'application/json', ...options.headers } });
   if (!response.ok) {
+    const payload = await response.json().catch(() => null);
     const error = new Error(response.status === 401 ? 'Administrator login is required.' : response.status === 403 ? 'Report permission or CSRF verification failed. Check your administrator session.'
       : response.status === 404 ? 'No report available' : response.status === 409 ? 'This request may already be saved. Retry without changing the configuration.' : 'Report data is unavailable. Please retry.');
     error.status = response.status; throw error;

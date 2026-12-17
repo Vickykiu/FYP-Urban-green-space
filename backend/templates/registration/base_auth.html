@@ -1,0 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Administrator account{% endblock %} · Urban Green Planning GIS</title>
+  <style>
+    :root { font-family: "DM Sans", Inter, "Segoe UI", system-ui, sans-serif; color: #0f172a; background: #f7f9fc; font-synthesis: none; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    .auth-screen { min-height: 100vh; display: grid; grid-template-columns: 45.14% 54.86%; }
+    .auth-brand-panel { display: flex; flex-direction: column; padding: clamp(30px, 4.72vw, 68px) clamp(30px, 5.84vw, 84px); color: #fff; background: linear-gradient(145deg, #078669, #079b7d 52%, #10b99d); }
+    .brand { display: flex; align-items: center; gap: 11px; color: #fff; font-size: 13px; font-weight: 750; }
+    .brand-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff2b; }
+    .brand-mark img { width: 27px; height: 27px; object-fit: contain; }
+    .brand-copy { font-size: 12px; font-weight: 750; }
+    .auth-promo { margin-top: clamp(96px, 13.9vh, 142px); }
+    .auth-promo h2 { margin: 0; color: #fff; font-size: clamp(30px, 3.06vw, 44px); line-height: 1.2; letter-spacing: -.04em; }
+    .auth-promo > p { margin: 25px 0 0; color: #d1fae5; font-size: 16px; line-height: 1.75; }
+    .auth-functions { display: grid; gap: 15px; margin-top: clamp(52px, 7.2vh, 74px); padding: 25px 28px; border-radius: 18px; background: #ffffff25; }
+    .auth-functions strong { margin-bottom: 1px; color: #a7f3d0; font-size: 10px; }
+    .auth-functions span { color: #fff; font-size: 12px; font-weight: 650; }
+    .auth-main { display: grid; place-items: center; min-width: 0; padding: 40px; background: #f7f9fc; }
+    .auth-card { display: flex; flex-direction: column; width: min(100%, 520px); min-height: min(74vh, 748px); padding: clamp(34px, 4vw, 56px); border: 1px solid #e2e8f0; border-radius: 28px; background: #fff; }
+    .eyebrow { align-self: flex-start; margin: 0 0 14px; padding: 8px 13px; border-radius: 20px; color: #2563eb; background: #eff6ff; font-size: 10px; font-weight: 750; letter-spacing: 0; }
+    h1 { margin: 0; color: #0f172a; font-size: 28px; line-height: 1.25; letter-spacing: -.03em; }
+    .intro { margin: 8px 0 35px; color: #64748b; font-size: 12px; line-height: 1.65; }
+    label { display: block; margin-bottom: 10px; color: #334155; font-size: 11px; font-weight: 750; }
+    input[type="email"], input[type="password"] { display: block; width: 100%; min-height: 42px; padding: 10px 13px; border: 1px solid #dbe4ef; border-radius: 9px; color: #172238; background: #fff; font: inherit; font-size: 12px; }
+    input[type="email"].has-error, input[type="password"].has-error { border: 2px solid #dc2626; }
+    input[type="email"].has-error:focus-visible, input[type="password"].has-error:focus-visible { border-color: #dc2626; outline-color: #fecaca; }
+    input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #df9f29; outline-offset: 3px; }
+    .field { margin: 0 0 18px; }
+    .primary { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: 44px; margin-top: 12px; padding: 0 17px; border: 0; border-radius: 9px; color: #fff; background: #047c60; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .primary:hover { background: #026b52; }
+    .back { display: inline-block; margin-top: 18px; color: #047c60; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    .errors { margin: 0 0 15px; color: #991b1b; font-size: 11px; line-height: 1.6; }
+    .auth-note { display: flex; align-items: center; gap: 12px; min-height: 68px; margin-top: 24px; padding: 14px 16px; border: 1px solid #bfdbfe; border-radius: 10px; color: #1e293b; background: #eff6ff; font-size: 11px; line-height: 1.55; }
+    .auth-note::before { content: "i"; display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; color: #fff; background: #3b82f6; font-size: 13px; font-weight: 800; }
+    .auth-footer { margin-top: auto; padding-top: 30px; }
+    .auth-footer::before { display: block; height: 1px; margin-bottom: 28px; background: #e2e8f0; content: ""; }
+    .auth-footer a { display: block; color: #047c60; font-size: 11px; font-weight: 700; text-align: center; text-decoration: none; }
+    @media (max-width: 920px) { .auth-screen { grid-template-columns: 42% 58%; }.auth-brand-panel { padding-inline: 36px; }.auth-main { padding: 28px; }.auth-card { min-height: 650px; padding: 36px; } }
+    @media (max-width: 680px) { .auth-screen { grid-template-columns: 1fr; }.auth-brand-panel { padding: 27px 24px 33px; }.auth-promo { margin-top: 48px; }.auth-promo h2 { font-size: 31px; }.auth-promo > p { margin-top: 15px; font-size: 13px; }.auth-functions { gap: 10px; margin-top: 24px; padding: 16px; border-radius: 12px; }.auth-functions span { font-size: 11px; }.auth-main { padding: 24px 16px; }.auth-card { min-height: 490px; padding: 27px 22px; border-radius: 18px; }.intro { margin-bottom: 28px; } }
+  </style>
+</head>
+<body>
+  <div class="auth-screen">
+    <section class="auth-brand-panel" aria-label="Urban Green Planning GIS">
+      <div class="brand"><span class="brand-mark"><img src="{% static 'images/sprout-logo.png' %}" alt=""></span><span class="brand-copy">URBAN GREEN PLANNING GIS</span></div>
+      <div class="auth-promo">
+        <h2>Plan greener,<br>more accessible cities.</h2>
+        <p>Secure administrator access for dataset validation,<br>green-space record management, and planning reports.</p>
+        <div class="auth-functions"><strong>ADMINISTRATOR FUNCTIONS</strong><span>↥ &nbsp;Upload and validate CSV datasets</span><span>▧ &nbsp;Maintain authoritative green-space records</span><span>▤ &nbsp;Generate planning-support reports</span></div>
+      </div>
+    </section>
+    <section class="auth-main" aria-label="Administrator account">
+      <main class="auth-card">{% block content %}{% endblock %}
+        <div class="auth-note">Administrator accounts are managed internally.</div>
+        <footer class="auth-footer"><a href="/">Return to public dashboard <span aria-hidden="true">→</span></a></footer>
+      </main>
+    </section>
+  </div>
+</body>
+</html>

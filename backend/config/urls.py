@@ -1,5 +1,10 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
+from django.http import JsonResponse
+from django.middleware.csrf import get_token
 from django.urls import path
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET
 from .views import health
 from greenspaces import views as green_views
 from greenspaces import upload_views
@@ -9,7 +14,33 @@ from greenspaces import coverage_views
 from greenspaces import dashboard_views
 from greenspaces import report_views
 
+@require_GET
+@ensure_csrf_cookie
+def public_csrf_token(request):
+    return JsonResponse({"csrf_token": get_token(request)})
+
 urlpatterns = [
+    path('account/login/', auth_views.LoginView.as_view(
+        template_name='registration/login.html',
+        redirect_authenticated_user=True,
+    ), name='login'),
+    path('api/public/csrf/', public_csrf_token, name='public-csrf-token'),
+    path('account/password-reset/', auth_views.PasswordResetView.as_view(
+        template_name='registration/password_reset_form.html',
+        email_template_name='registration/password_reset_email.html',
+        subject_template_name='registration/password_reset_subject.txt',
+        success_url='/account/password-reset/sent/',
+    ), name='password_reset'),
+    path('account/password-reset/sent/', auth_views.PasswordResetDoneView.as_view(
+        template_name='registration/password_reset_done.html',
+    ), name='password_reset_done'),
+    path('account/reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
+        template_name='registration/password_reset_confirm.html',
+        success_url='/account/reset/complete/',
+    ), name='password_reset_confirm'),
+    path('account/reset/complete/', auth_views.PasswordResetCompleteView.as_view(
+        template_name='registration/password_reset_complete.html',
+    ), name='password_reset_complete'),
     path('api/public/reports/', report_views.published, name='public-reports'),
     path('api/public/reports/<int:report_id>/', report_views.published_detail, name='public-report-detail'),
     path('api/admin/reports/options/', report_views.options, name='report-options'),
@@ -36,5 +67,7 @@ urlpatterns = [
     path("api/admin/datasets/", upload_views.datasets, name="datasets"),
     path("api/admin/datasets/<int:dataset_id>/", upload_views.detail, name="dataset-detail"),
     path("api/admin/datasets/<int:dataset_id>/validate/", upload_views.validate, name="dataset-validate"),
+    path("api/admin/datasets/<int:dataset_id>/sync/", upload_views.confirm_sync, name="dataset-sync"),
+    path("api/admin/datasets/<int:dataset_id>/pending/<int:pending_id>/", upload_views.pending_detail, name="pending-record-detail"),
     path("api/admin/datasets/<int:dataset_id>/import/", upload_views.confirm_import, name="dataset-import"),
 ]

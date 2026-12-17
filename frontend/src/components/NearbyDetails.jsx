@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { formatArea, getJSON } from '../mapApi.js';
 import Icon from './Icon.jsx';
 import NoticeDialog from './NoticeDialog.jsx';
+import PlacePhoto from './PlacePhoto.jsx';
 
 const ERROR = { title: 'Details could not be loaded', subtitle: 'Unable to display the green-space details.',
   message: 'There was a problem loading the selected green space.', guidance: 'Please check the connection and try again.' };
@@ -25,7 +26,7 @@ export default function NearbyDetails({ feature, onClose, onView }) {
     onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
     <div className="details-heading"><h2 id="nearby-details-heading" ref={heading} tabIndex={-1}>Green-Space Details</h2>
       <button className="plain-close" aria-label="Close green-space details" onClick={onClose}><Icon name="close" size={16} /></button></div>
-    <div className="detail-image-placeholder" aria-hidden="true"><div /></div>
+    <PlacePhoto url={props.image_url} attribution={props.image_attribution} name={props.name} />
     {state.loading && <p className="subtle" role="status">Loading details…</p>}
     <dl className="detail-facts"><div><dt>Name</dt><dd>{props.name}</dd></div><div><dt>Type</dt><dd>{props.category_name}</dd></div>
       <div><dt>Area</dt><dd>{formatArea(props.area_size)}</dd></div><div><dt>District</dt><dd>{props.area_name}</dd></div>

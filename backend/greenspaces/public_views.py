@@ -36,6 +36,7 @@ def green_feature(record, details=False):
         "name": record.name, "area_id": record.area_id, "area_name": record.area.area_name,
         "category_id": record.category_id, "category_name": record.category.category_name,
         "area_size": str(record.area_size) if record.area_size is not None else None,
+        "image_url": record.image_url, "image_attribution": record.image_attribution,
     }
     if details:
         properties.update({

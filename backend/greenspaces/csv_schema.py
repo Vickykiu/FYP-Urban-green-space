@@ -7,8 +7,8 @@ from decimal import Decimal, InvalidOperation
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_ROWS = 1000
-COLUMNS = ("name", "area_id", "category_id", "area_size", "facilities",
-           "description", "latitude", "longitude", "geometry_wkt")
+COLUMNS = ("green_space_id", "name", "area_id", "category_id", "area_size", "facilities",
+           "description", "image_url", "image_attribution", "latitude", "longitude", "geometry_wkt")
 REQUIRED_COLUMNS = {"name", "area_id", "category_id"}
 
 
@@ -105,6 +105,7 @@ def parse_csv(raw):
         raise CsvFileError("The CSV contains a header but no data records.")
 
     rows, issues = [], []
+    seen_green_space_ids = set()
     for row_number, source in source_rows:
         values = {column: source.get(column, "").strip() for column in COLUMNS}
         row_issues = []
@@ -117,6 +118,14 @@ def parse_csv(raw):
         for field in ("facilities", "description"):
             if len(values[field]) > 20000:
                 problem(field, "Use at most 20,000 characters.")
+        if len(values["image_url"]) > 500:
+            problem("image_url", "Use an HTTPS image URL no longer than 500 characters.")
+        elif values["image_url"] and not re.fullmatch(r"https://[^\s]+", values["image_url"], re.IGNORECASE):
+            problem("image_url", "Use a valid HTTPS image URL.")
+        if len(values["image_attribution"]) > 250:
+            problem("image_attribution", "Use at most 250 characters for the photo credit.")
+        if values["image_url"] and not values["image_attribution"]:
+            problem("image_attribution", "Provide the photo source or creator when an image URL is included.")
         if len(values["geometry_wkt"]) > 100000:
             problem("geometry_wkt", "Use at most 100,000 characters per geometry.")
         for field in ("area_id", "category_id"):
@@ -124,6 +133,14 @@ def parse_csv(raw):
                 values[field] = _identifier(values[field])
             except ValueError as exc:
                 problem(field, str(exc))
+        if values["green_space_id"]:
+            try:
+                values["green_space_id"] = _identifier(values["green_space_id"])
+                if values["green_space_id"] in seen_green_space_ids:
+                    problem("green_space_id", "This green-space ID is repeated in the uploaded CSV.")
+                seen_green_space_ids.add(values["green_space_id"])
+            except ValueError as exc:
+                problem("green_space_id", str(exc))
         for field, places, digits, low, high in (
             ("area_size", 4, 14, 0, None), ("latitude", 6, 9, -90, 90),
             ("longitude", 6, 9, -180, 180),

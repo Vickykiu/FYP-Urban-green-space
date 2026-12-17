@@ -3,6 +3,7 @@ import GreenMap from './components/GreenMap.jsx';
 import LocationDialog from './components/LocationDialog.jsx';
 import NearbyDetails from './components/NearbyDetails.jsx';
 import Icon from './components/Icon.jsx';
+import WordReveal from './components/WordReveal.jsx';
 import NoticeDialog from './components/NoticeDialog.jsx';
 import { useMapData } from './useMapData.js';
 import { DEFAULT_RADIUS, formatDistance, validRadius, withinDistrict } from './location.js';
@@ -75,8 +76,8 @@ export default function NearbyPage({ initialLocation, onAnalyse }) {
         {areas.error && <button className="map-error-button icon-button" aria-label="Show map loading error" onClick={() => setNotice({ ...MAP_ERROR, retry: 'map' })}><Icon name="info" /></button>}
       </section>
       <aside className="nearby-results" aria-label="Nearby green-space results">
-        <h2 tabIndex={-1} ref={resultHeading}>{results.count === null ? 'Nearby green spaces' : `${results.count} nearby green ${results.count === 1 ? 'space' : 'spaces'}`}</h2>
-        <p className="section-description">Sorted by distance from selected location</p>
+        <h2 tabIndex={-1} ref={resultHeading}><WordReveal>{results.count === null ? 'Nearby green spaces' : `${results.count} nearby green ${results.count === 1 ? 'space' : 'spaces'}`}</WordReveal></h2>
+        <p className="section-description"><WordReveal>Sorted by distance from selected location</WordReveal></p>
         <div aria-live="polite" className="nearby-result-status">
           {results.loading ? 'Searching nearby green spaces…' : results.error ? 'Search unavailable. Please try again.'
             : results.count === null ? 'Select a starting location and search.' : results.count === 0 ? 'No nearby green spaces found.' : `${results.count} ${results.count === 1 ? 'result' : 'results'} within ${formatDistance(Number(radius))}.`}

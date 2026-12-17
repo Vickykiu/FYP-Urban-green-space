@@ -1,0 +1,21 @@
+{% extends "registration/base_auth.html" %}
+{% block title %}Administrator sign in{% endblock %}
+{% block content %}
+  <p class="eyebrow">ADMIN PORTAL</p>
+  <h1>Welcome back</h1>
+  <p class="intro">Sign in with your administrator credentials.</p>
+  {% if form.non_field_errors %}<div class="errors" role="alert">Email or password is incorrect.</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_username">Email address</label>
+      <input type="email" name="username" id="id_username" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="id_password">Password</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    </div>
+    <button class="primary" type="submit">Sign in securely</button>
+  </form>
+  <a class="back" href="/#forgot-password">Forgot password?</a>
+{% endblock %}

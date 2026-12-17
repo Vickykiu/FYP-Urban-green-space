@@ -10,7 +10,9 @@ export function useMapData(endpoint, params, enabled, revision) {
       setState({ features: [], count: null, limited: false, loading: false, error: '' });
       return () => controller.abort();
     }
-    setState({ features: [], count: null, limited: false, loading: true, error: '' });
+    // Keep the last successful viewport visible while the next bbox is loading.
+    // This prevents the map from flashing blank during a manual pan or zoom.
+    setState(current => ({ ...current, loading: true, error: '' }));
     const timer = setTimeout(async () => {
       const timeout = setTimeout(() => controller.abort('timeout'), 20000);
       try {
@@ -18,9 +20,9 @@ export function useMapData(endpoint, params, enabled, revision) {
         if (!controller.signal.aborted) setState({ ...result, loading: false, error: '' });
       } catch (error) {
         if (!controller.signal.aborted || controller.signal.reason === 'timeout') {
-          setState({ features: [], count: null, limited: false, loading: false,
+          setState(current => ({ ...current, loading: false,
             error: controller.signal.reason === 'timeout' ? 'Map data took too long to load. Please retry.'
-              : error.message || 'Map data could not be loaded.' });
+              : error.message || 'Map data could not be loaded.' }));
         }
       } finally { clearTimeout(timeout); }
     }, 250);

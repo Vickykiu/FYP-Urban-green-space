@@ -2,6 +2,7 @@ import json
 
 from django.core.paginator import EmptyPage, Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_http_methods
@@ -19,6 +20,7 @@ def serialize_record(record):
         "dataset": record.dataset_id,
         "area_size": str(record.area_size) if record.area_size is not None else None,
         "facilities": record.facilities, "description": record.description,
+        "image_url": record.image_url, "image_attribution": record.image_attribution,
         "latitude": str(record.latitude) if record.latitude is not None else None,
         "longitude": str(record.longitude) if record.longitude is not None else None,
         "geometry": json.loads(record.geometry.geojson),
@@ -37,7 +39,8 @@ def session(request):
             "upload": request.user.has_perm("greenspaces.add_datasetupload"),
             "validate": request.user.has_perm("greenspaces.change_datasetupload"),
             "import": (request.user.has_perm("greenspaces.change_datasetupload")
-                       and request.user.has_perm("greenspaces.add_greenspace")),
+                       and request.user.has_perm("greenspaces.add_greenspace")
+                       and request.user.has_perm("greenspaces.change_greenspace")),
         },
     })
 
@@ -64,7 +67,13 @@ def list_records(request):
     if len(query) > 150:
         return error("Search text must not exceed 150 characters.", 400)
     if query:
-        records = records.filter(name__icontains=query)
+        records = records.filter(Q(name__icontains=query) | Q(category__category_name__icontains=query))
+    for parameter, field in (("area", "area_id"), ("category", "category_id")):
+        value = request.GET.get(parameter, "")
+        if value:
+            if not value.isascii() or not value.isdecimal() or not 0 < int(value) <= 2147483647:
+                return error(f"{parameter} must be a positive integer ID.", 400)
+            records = records.filter(**{field: int(value)})
     paginator = Paginator(records, 50)
     try:
         page = paginator.page(page_number)

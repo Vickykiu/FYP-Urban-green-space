@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import GreenMap from './components/GreenMap.jsx';
 import Icon from './components/Icon.jsx';
+import WordReveal from './components/WordReveal.jsx';
 import LocationDialog from './components/LocationDialog.jsx';
 import NearbyDetails from './components/NearbyDetails.jsx';
 import NoticeDialog from './components/NoticeDialog.jsx';
@@ -68,7 +69,7 @@ export default function AccessibilityPage({ initial, onDashboard }) {
         <button className="map-search nearby-map-search" onClick={() => pick()}><Icon name="search" size={16} /><span>Search location...</span></button>
       </section>
       <aside className="coverage-results" aria-label="Coverage results">
-        <div className="coverage-results-title"><h2 tabIndex={-1} ref={heading}>Coverage results</h2>
+        <div className="coverage-results-title"><h2 tabIndex={-1} ref={heading}><WordReveal>Coverage results</WordReveal></h2>
           <span className="coverage-distance-badge">{validRadius(radius) ? formatDistance(Number(radius)) : '—'}</span></div>
         <p className="sr-only" role="status">{busy ? 'Generating coverage…' : error ? 'Analysis unavailable.' : result ? 'Coverage generated. Population data unavailable.' : 'Select a location and run analysis.'}</p>
         <div className="coverage-stat"><h3>Population covered</h3><strong>{result ? 'Unavailable' : '—'}</strong><small>{result ? 'Population data not configured' : 'Run analysis to view results'}</small></div>
@@ -86,7 +87,7 @@ export default function AccessibilityPage({ initial, onDashboard }) {
       </aside>
     </div>
     <section className="planning-interpretation" aria-labelledby="interpretation-title"><div>
-      <h2 id="interpretation-title">Planning interpretation</h2>
+      <h2 id="interpretation-title"><WordReveal>Planning interpretation</WordReveal></h2>
       <p>{metrics ? `The selected ${formatDistance(result.radius_m)} buffer reaches ${metrics.green_spaces_reached} uploaded green-space ${metrics.green_spaces_reached === 1 ? 'record' : 'records'}. Catchment area within Petaling District: ${formatCoverageArea(metrics.coverage_area_ha)}.`
         : 'Select a location and run analysis to view distance-based coverage.'}</p>
       <p>Spatial proximity only; not walking routes or barrier-aware access.{metrics?.point_records_without_footprint > 0

@@ -10,10 +10,11 @@ class GreenSpaceForm(forms.ModelForm):
         model = GreenSpace
         fields = (
             "name", "area", "category", "area_size", "facilities",
-            "description", "latitude", "longitude",
+            "description", "image_url", "image_attribution", "latitude", "longitude",
         )
         labels = {"area": "Administrative area", "area_size": "Area (ha)"}
         help_texts = {
+            "image_url": "Optional HTTPS photo URL. Add the source/creator in photo credit.",
             "latitude": "WGS84 latitude, between -90 and 90; up to 6 decimal places.",
             "longitude": "WGS84 longitude, between -180 and 180; up to 6 decimal places.",
         }
