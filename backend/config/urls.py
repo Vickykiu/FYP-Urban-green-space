@@ -1,10 +1,12 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.conf import settings
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
-from django.urls import path
+from django.urls import path, re_path
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
+from django.views.generic import TemplateView
 from .views import health
 from greenspaces import views as green_views
 from greenspaces import upload_views
@@ -71,3 +73,10 @@ urlpatterns = [
     path("api/admin/datasets/<int:dataset_id>/pending/<int:pending_id>/", upload_views.pending_detail, name="pending-record-detail"),
     path("api/admin/datasets/<int:dataset_id>/import/", upload_views.confirm_import, name="dataset-import"),
 ]
+
+if settings.IS_PRODUCTION:
+    urlpatterns.append(re_path(
+        r"^(?!api/|account/|admin/|static/).*",
+        TemplateView.as_view(template_name="index.html"),
+        name="frontend-app",
+    ))

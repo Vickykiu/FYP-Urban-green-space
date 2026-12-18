@@ -18,7 +18,7 @@ def health(request):
         logger.exception("PostGIS health check failed")
         return JsonResponse({
             "status": "unavailable", "database": "unavailable",
-            "message": "Check PostgreSQL, the PostGIS extension, and backend/local.toml.",
+            "message": "Check the PostgreSQL connection and PostGIS extension configuration.",
         }, status=503)
     return JsonResponse({"status": "ok", "database": "ok", "postgis": version})
 

@@ -15,7 +15,7 @@ The project follows FYP.docx, particularly Sections 2.5.3, 3.4, and 4.3, plus th
 ```text
 petaling-green-gis/
   backend/                 Django project and draft report-based models
-    config/                Settings, URLs, OTP API gate, health endpoint, and API helpers
+    config/                Local/production settings, URLs, health endpoint, and API helpers
     accounts/              Administrator model
     greenspaces/           ERD models, record APIs, CSV validation/import, tests
     templates/registration/ Themed password-reset email and account pages
@@ -43,6 +43,6 @@ The React interface implements the interactive map, nearby/location, accessibili
 
 React, Leaflet, Chart.js, Django, GeoDjango, PostgreSQL, and PostGIS are the selected application stack. Python, Node.js/npm, Vite, Psycopg, and native GIS libraries support that stack. Docker is not used.
 
-The application is configured for local development on 127.0.0.1. Publishing and production configuration are outside these foundation steps.
+The application supports local development on 127.0.0.1 and includes a Railway staging deployment configuration. See [DEPLOYMENT.md](DEPLOYMENT.md) for the staging environment, PostGIS, secure settings, persistent CSV-upload storage, and GitHub deployment status setup.
 
-Administrator sign-in uses authenticator-app TOTP with backup codes. The Django admin and every `/api/admin/` endpoint require a verified second factor. First, install the updated Python dependencies and migrate the database; then sign in at `http://127.0.0.1:8000/account/login/` and enroll at `http://127.0.0.1:8000/account/two_factor/setup/`. Save the backup codes securely. The admin Forgot Password page uses Django's password-reset token flow. In local `DEBUG` mode, reset emails and links are printed in the Django server console; configure `EMAIL_*` environment variables and `DEBUG=False` to send through an SMTP server.
+Two-factor authentication is not implemented yet. The admin Forgot Password page uses Django's password-reset token flow. In local `DEBUG` mode, reset emails and links are printed in the Django server console; production requires SMTP environment variables for password-reset emails.
